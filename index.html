@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>PROSPECT 2 EXAM</title>
+
+<style>
+body{
+font-family:sans-serif;
+direction:rtl;
+background:#0b1220;
+color:#fff;
+margin:0;
+padding:0;
+}
+
+.container{
+max-width:950px;
+margin:20px auto;
+background:#111827;
+padding:20px;
+border-radius:12px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #334155;
+padding-bottom:10px;
+margin-bottom:10px;
+}
+
+.timer{
+color:#ff4d4d;
+font-weight:bold;
+font-size:18px;
+}
+
+.info{
+background:#1f2937;
+padding:10px;
+border-radius:8px;
+margin-bottom:10px;
+font-size:14px;
+line-height:1.8;
+}
+
+select{
+width:100%;
+padding:10px;
+margin-bottom:10px;
+border-radius:6px;
+}
+
+.section-title{
+margin-top:15px;
+color:#60a5fa;
+font-weight:bold;
+}
+
+.question{
+padding:10px;
+border-bottom:1px solid #334155;
+}
+
+button{
+padding:10px 15px;
+margin-top:10px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.result{
+margin-top:20px;
+padding:12px;
+background:#0f172a;
+border-radius:10px;
+line-height:1.9;
+font-size:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h2>📘 آزمون Prospect 2</h2>
+<div class="timer">⏱ <span id="time">20:00</span></div>
+</div>
+
+<div class="info">
+📌 دیکتیشن + گرامر + خطا + ریدینگ<br>
+📌 مدت زمان: ۲۰ دقیقه
+</div>
+
+<select id="examSelect" onchange="loadExam()">
+<option value="0">آزمون 1</option>
+<option value="1">آزمون 2</option>
+<option value="2">آزمون 3</option>
+<option value="3">آزمون 4</option>
+<option value="4">آزمون 5</option>
+</select>
+
+<form id="quizForm"></form>
+
+<button onclick="submitExam()">پایان آزمون</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const exams=[
+
+{
+dictation:[
+{q:"school is correct spelling?",a:0},
+{q:"teacher is correct spelling?",a:0},
+{q:"student is correct spelling?",a:0},
+{q:"scholl is correct spelling?",a:1}
+],
+grammar:[
+{q:"He ____ to school every day.",o:["go","goes"],a:1},
+{q:"She ____ a book now.",o:["reads","is reading"],a:1},
+{q:"They ____ in the classroom.",o:["are","is"],a:0}
+],
+error:[
+{q:"He don't like it.",a:1},
+{q:"I am agree with you.",a:1}
+],
+reading:{
+text:"Ali is a 14-year-old student. He goes to school every day and studies hard.",
+questions:[
+{q:"Ali is 14 years old.",a:0},
+{q:"Ali does not go to school.",a:1},
+{q:"Ali likes English.",a:0}
+]
+}
+},
+
+{
+dictation:[
+{q:"grammar is correct spelling?",a:0},
+{q:"vocabulary is correct spelling?",a:0},
+{q:"workbook is correct spelling?",a:0},
+{q:"grammer is correct spelling?",a:1}
+],
+grammar:[
+{q:"She ____ English every day.",o:["studies","study"],a:0},
+{q:"They ____ at home now.",o:["are","is"],a:0},
+{q:"He ____ finished his homework.",o:["has","have"],a:0}
+],
+error:[
+{q:"She don't go to school.",a:1},
+{q:"He has went home.",a:1}
+],
+reading:{
+text:"Sara studies every day and improves her English.",
+questions:[
+{q:"Sara studies every day.",a:0},
+{q:"Sara ignores her studies.",a:1},
+{q:"Sara is improving.",a:0}
+]
+}
+},
+
+{
+dictation:[
+{q:"pencil is correct spelling?",a:0},
+{q:"notebook is correct spelling?",a:0},
+{q:"pensil is correct spelling?",a:1}
+],
+grammar:[
+{q:"They ____ playing football.",o:["are","is"],a:0},
+{q:"He ____ a book.",o:["reads","read"],a:0}
+],
+error:[
+{q:"I am agree.",a:1},
+{q:"She don't like math.",a:1}
+],
+reading:{
+text:"Tom likes sports and plays football after school.",
+questions:[
+{q:"Tom likes sports.",a:0},
+{q:"Tom never plays football.",a:1},
+{q:"Tom watches matches.",a:0}
+]
+}
+},
+
+{
+dictation:[
+{q:"homework is correct spelling?",a:0},
+{q:"classroom is correct spelling?",a:0},
+{q:"home work is correct spelling?",a:1}
+],
+grammar:[
+{q:"She ____ working now.",o:["is","are"],a:0},
+{q:"We ____ English at school.",o:["study","studies"],a:0}
+],
+error:[
+{q:"He don't understand.",a:1},
+{q:"I am agree.",a:1}
+],
+reading:{
+text:"Mike reads books every night and learns new words.",
+questions:[
+{q:"Mike reads every night.",a:0},
+{q:"Mike dislikes reading.",a:1},
+{q:"Reading helps Mike.",a:0}
+]
+}
+},
+
+{
+dictation:[
+{q:"English is correct spelling?",a:0},
+{q:"final exam is correct spelling?",a:0},
+{q:"Englsh is correct spelling?",a:1}
+],
+grammar:[
+{q:"He ____ finished his work.",o:["has","have"],a:0},
+{q:"She ____ to school yesterday.",o:["went","goes"],a:0}
+],
+error:[
+{q:"She don't know the answer.",a:1},
+{q:"He has went home.",a:1}
+],
+reading:{
+text:"Anna studies hard and tries to succeed.",
+questions:[
+{q:"Anna studies hard.",a:0},
+{q:"Anna never studies.",a:1},
+{q:"Success needs effort.",a:0}
+]
+}
+}
+
+];
+
+let current=0;
+let timer;
+let time=20*60;
+
+function loadExam(){
+current=document.getElementById("examSelect").value;
+render();
+resetTimer();
+}
+
+function render(){
+let f=document.getElementById("quizForm");
+f.innerHTML="";
+let exam=exams[current];
+
+function add(t){
+let d=document.createElement("div");
+d.className="section-title";
+d.innerHTML=t;
+f.appendChild(d);
+}
+
+add("📌 دیکتیشن");
+exam.dictation.forEach((q,i)=>{
+let d=document.createElement("div");
+d.className="question";
+d.innerHTML=`
+<p>${i+1}. ${q.q}</p>
+<label><input type="radio" name="d${i}" value="0"> False</label>
+<label><input type="radio" name="d${i}" value="1"> True</label>
+`;
+f.appendChild(d);
+});
+
+add("📌 گرامر");
+exam.grammar.forEach((q,i)=>{
+let d=document.createElement("div");
+d.className="question";
+d.innerHTML=`<p>${i+1}. ${q.q}</p>`+
+q.o.map((op,j)=>
+`<label><input type="radio" name="g${i}" value="${j}"> ${op}</label><br>`
+).join("");
+f.appendChild(d);
+});
+
+add("📌 خطا");
+exam.error.forEach((q,i)=>{
+let d=document.createElement("div");
+d.className="question";
+d.innerHTML=`
+<p>${i+1}. ${q.q}</p>
+<label><input type="radio" name="e${i}" value="0"> True</label>
+<label><input type="radio" name="e${i}" value="1"> False</label>
+`;
+f.appendChild(d);
+});
+
+add("📖 ریدینگ");
+let r=document.createElement("div");
+r.className="question";
+r.innerHTML=exam.reading.text;
+f.appendChild(r);
+
+add("❓ سوالات ریدینگ");
+exam.reading.questions.forEach((q,i)=>{
+let d=document.createElement("div");
+d.className="question";
+d.innerHTML=`
+<p>${i+1}. ${q.q}</p>
+<label><input type="radio" name="r${i}" value="0"> True</label>
+<label><input type="radio" name="r${i}" value="1"> False</label>
+`;
+f.appendChild(d);
+});
+}
+
+function resetTimer(){
+clearInterval(timer);
+time=20*60;
+timer=setInterval(()=>{
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("time").innerText=`${m}:${s<10?"0"+s:s}`;
+time--;
+if(time<0) submitExam();
+},1000);
+}
+
+function submitExam(){
+clearInterval(timer);
+
+let score=0;
+let total=0;
+let blank=0;
+let details="";
+
+function check(prefix,list,name){
+list.forEach((q,i)=>{
+total++;
+let a=document.querySelector(`input[name=${prefix}${i}]:checked`);
+
+if(!a){
+blank++;
+details+=`⚠ ${name} ${i+1} بدون پاسخ<br>`;
+}
+else if(a.value==q.a){
+score++;
+details+=`✔ ${name} ${i+1}<br>`;
+}
+else{
+details+=`✘ ${name} ${i+1}<br>`;
+}
+});
+}
+
+check("d",exams[current].dictation,"دیکتیشن");
+check("g",exams[current].grammar,"گرامر");
+check("e",exams[current].error,"خطا");
+
+exams[current].reading.questions.forEach((q,i)=>{
+total++;
+let a=document.querySelector(`input[name=r${i}]:checked`);
+
+if(!a){
+blank++;
+details+=`⚠ ریدینگ ${i+1} بدون پاسخ<br>`;
+}
+else if(a.value==q.a){
+score++;
+details+=`✔ ریدینگ ${i+1}<br>`;
+}
+else{
+details+=`✘ ریدینگ ${i+1}<br>`;
+}
+});
+
+let percent=(score/total)*100;
+
+let level="";
+if(percent>=80) level="🌟 عالی";
+else if(percent>=60) level="👍 خوب";
+else if(percent>=40) level="🙂 متوسط";
+else level="⚠ نیاز به تمرین";
+
+document.getElementById("result").innerHTML=`
+📊 کارنامه نهایی<br><br>
+🎯 نمره: ${score}/${total}<br>
+📈 درصد: ${percent.toFixed(1)}%<br>
+📘 سطح: ${level}<br>
+📝 بدون پاسخ: ${blank}<br><br>
+📌 تحلیل:<br>${details}
+`;
+}
+
+render();
+</script>
+
+</body>
+</html>
